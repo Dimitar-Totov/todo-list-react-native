@@ -1,23 +1,25 @@
-import { Modal, StyleSheet, Text, View, Pressable } from 'react-native';
+import { Modal, StyleSheet, Text, View, Pressable, TouchableWithoutFeedback } from 'react-native';
 
 export default function DeleteModal({ visible, onClose, onConfirm }) {
     return (
         <Modal visible={visible} transparent animationType="fade">
-            <View style={styles.overlay}>
-                <View style={styles.modal}>
-                    <Text style={styles.title}>Are you sure ?</Text>
+            <TouchableWithoutFeedback onPress={onClose}>
+                <View style={styles.overlay}>
+                    <View style={styles.modal}>
+                        <Text style={styles.title}>Are you sure ?</Text>
 
-                    <View style={styles.buttons}>
-                        <Pressable style={[styles.btn, styles.cancel]} onPress={onClose}>
-                            <Text style={styles.btnText}>Cancel</Text>
-                        </Pressable>
+                        <View style={styles.buttons}>
+                            <Pressable style={[styles.btn, styles.cancel]} onPress={onClose}>
+                                <Text style={styles.btnText}>Cancel</Text>
+                            </Pressable>
 
-                        <Pressable style={[styles.btn, styles.delete]} onPress={onConfirm}>
-                            <Text style={styles.btnText}>Delete</Text>
-                        </Pressable>
+                            <Pressable style={[styles.btn, styles.delete]} onPress={onConfirm}>
+                                <Text style={styles.btnText}>Delete</Text>
+                            </Pressable>
+                        </View>
                     </View>
                 </View>
-            </View>
+            </TouchableWithoutFeedback>
         </Modal>
     )
 }
