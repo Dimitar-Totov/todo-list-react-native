@@ -3,17 +3,25 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-nativ
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import BouncyCheckbox from "react-native-bouncy-checkbox";
-import { Plus } from 'lucide-react-native';
+import { Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
+
+import "react-native-get-random-values";
+import { v4 as uuidv4 } from 'uuid';
 
 export default function App() {
   const [todoInput, setTodoInput] = useState('');
   const [todoList, setTodoList] = useState([]);
+  const [emptyInput, setEmptyInput] = useState(false);
 
   const onPress = () => {
-    const newItem = todoInput; 
-    setTodoList(prev => [...prev, newItem]);
-    setTodoInput(''); 
+    const message = todoInput;
+    if (message === '') {
+      return setEmptyInput(true);
+    }
+    setTodoList(prev => [...prev, { message, id: uuidv4() }]);
+    setTodoInput('');
+    setEmptyInput(false);
   }
 
   return (
@@ -24,13 +32,22 @@ export default function App() {
             <Text style={styles.welcomeHeader}>ToDo List</Text>
           </View>
           <View style={styles.addToDo}>
-            <TextInput value={todoInput} onChangeText={setTodoInput} style={{ width: '50%' }} placeholder='Add new ToDo' />
-            <TouchableOpacity onPress={onPress}>
+            <TextInput value={todoInput} onChangeText={setTodoInput} style={{ width: '50%', borderBottomColor: emptyInput ? 'red' : '#fff', borderBottomWidth: 1, }} placeholder='Add new ToDo' />
+            <TouchableOpacity onPress={onPress} hitSlop={2}>
               <Plus />
             </TouchableOpacity>
           </View>
+          {emptyInput ? <Text style={{ position: 'absolute', top: 100, color: 'red' }}>You should enter some todo message</Text> : ''}
           <View style={styles.todoList}>
-            {todoList.map(list => <BouncyCheckbox size={30} fillColor='green' text={list} innerIconStyle={{ borderWidth: 2 }} bounceEffectIn={1.1} />)}
+            {todoList.map(list => {
+              return (<View key={list.id} style={styles.listContainer}>
+                <BouncyCheckbox size={30} fillColor='green' text={list.message} innerIconStyle={{ borderWidth: 2 }} bounceEffectIn={1.1} style={{width: '90%'}}/>
+                <TouchableOpacity style={{marginRight: 10}}>
+                  <X style={{color: 'red'}} />
+                </TouchableOpacity>
+              </View>)
+            })
+            }
           </View>
           <StatusBar style="auto" />
         </View>
@@ -52,17 +69,18 @@ const styles = StyleSheet.create({
     color: '#477d04'
   },
   addToDo: {
-    marginBottom: 40,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 20
+    gap: 20,
+    marginBottom: 30
   },
   todoList: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     gap: 10,
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    flexWrap: 'wrap',
     width: '90%',
+  },
+  listContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between'
   }
 });
